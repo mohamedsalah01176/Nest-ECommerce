@@ -11,7 +11,7 @@ import {
     Min,
     MinLength,
 } from "class-validator";
-import { GenderSystem } from "../enums/user-gender.enum.js";
+import { GenderSystem } from "../../enums/user-gender.enum.js";
 
 export class CreateUserDto {
 

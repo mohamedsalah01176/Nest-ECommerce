@@ -1,6 +1,8 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
-import { RoleSystem } from "../enums/user-role.enum.js";
-import { GenderSystem } from "../enums/user-gender.enum.js";
+import { RoleSystem } from "../../enums/role.enum.js";
+import { GenderSystem } from "../../enums/user-gender.enum.js";
+import { Exclude } from "class-transformer";
+
 
 @Entity("users")
 
@@ -12,14 +14,15 @@ export class User {
     @Column({type:"varchar",length: "30" ,nullable:false })
     name:string
 
-    @Column({type:"varchar",unique:true,nullable:false})
+    @Column({type:"varchar",length: 255,unique:true,nullable:false})
     email:string;
 
-    @Column({type:"varchar",length: "30" ,nullable:false })
-    password:string;
+    @Column({ type: 'varchar', length: 255, nullable: false })
+    @Exclude()
+    password: string;
 
     @Column({type:"enum",enum:RoleSystem,nullable:false ,default:RoleSystem.USER})
-    roles:string;
+    role:RoleSystem;
 
     @Column({ type: 'varchar', nullable: true })
     avatar: string;
@@ -27,7 +30,8 @@ export class User {
     @Column({ type: 'int', nullable: false  })
     age:number;
 
-    @Column({ type: 'varchar', nullable: false , length:20,unique:true})
+    @Column({ type: 'varchar', nullable: false , length:20})
+    @Exclude()
     phone:string;
     
     @Column({ type: 'varchar', nullable: true , length:"255"})
