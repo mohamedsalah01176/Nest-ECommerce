@@ -23,11 +23,11 @@ export class RolesGuard implements CanActivate {
 
     if(!roles || !reqUser) return false;
 
-    // const user = await this.userService.findOne(reqUser.id);
+    const user = await this.userService.findUser(reqUser.id);
 
 
-    // if(!user) return false;
-    // if(!roles.includes(user.role)) return false
+    if(!user) return false;
+    if(!roles.includes(user.role)) return false
 
     return true;
   }
