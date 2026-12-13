@@ -16,7 +16,7 @@ export class CategoriesService {
   async create(createCategoryDto: CreateCategoryDto) {
     await this.checkFoundCategory(createCategoryDto.name);
 
-    const category = this.categoryRepository.create(createCategoryDto);
+    const category = await this.categoryRepository.create(createCategoryDto);
     await this.categoryRepository.save(category);
 
     return ResponseUtil.success(

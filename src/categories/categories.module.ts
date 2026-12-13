@@ -14,5 +14,6 @@ import { UsersModule } from '../users/users.module.js';
   ],
   controllers: [CategoriesController],
   providers: [CategoriesService],
+  exports:[CategoriesService]
 })
 export class CategoriesModule {}

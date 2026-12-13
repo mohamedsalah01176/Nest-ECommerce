@@ -1,5 +1,7 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Category } from "../../categories/entities/category.entity.js";
+import type {  Relation } from "typeorm";
+
 
 @Entity("sub-categories")
 
@@ -15,7 +17,7 @@ export class SubCategory {
     @ManyToOne(() => Category, (category) => category.subcategories,{
         onDelete:"CASCADE"
     })
-    category:Category[]
+    category:Relation<Category>
 
 
     @CreateDateColumn()
