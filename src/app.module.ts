@@ -7,11 +7,26 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { MailModule } from './mail/mail.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
+import { SubCategoriesModule } from './sub-categories/sub-categories.module.js';
+import { JwtModule } from '@nestjs/jwt';
+import { StringValue } from 'ms';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
+    JwtModule.registerAsync({
+      global: true,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.get<string>("JWT_SECRET"),
+        signOptions: {
+          expiresIn: config.getOrThrow<StringValue>("JWT_EXPIRESIN")
+        },
+      }),
+    }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -39,6 +54,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
     AuthModule,
     MailModule,
+    CategoriesModule,
+    SubCategoriesModule,
     
   ],
   controllers: [AppController],

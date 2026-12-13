@@ -9,16 +9,7 @@ import { ConfigService } from '@nestjs/config';
 @Module({
   imports:[
     TypeOrmModule.forFeature([User]),
-    JwtModule.registerAsync({
-      inject:[ConfigService],
-      useFactory:(config:ConfigService)=>{
-        return{
-          global:true,
-          secret:config.get("JWT_SECRET"),
-          signOptions:{expiresIn: config.get("JWT_EXPIRESIN")}
-        }
-      }
-    })
+    
   ],
   controllers: [UsersController],
   providers: [UsersService],
