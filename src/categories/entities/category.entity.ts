@@ -1,4 +1,6 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import type {  Relation } from "typeorm";
+
 import { SubCategory } from "../../sub-categories/entities/sub-category.entity.js";
 
 
@@ -16,7 +18,7 @@ export class Category {
     image:string
 
     @OneToMany(() => SubCategory, (subcategory) => subcategory.category)
-    subcategories:SubCategory[]
+    subcategories:Relation<SubCategory[]>
 
 
     @CreateDateColumn()
