@@ -3,8 +3,6 @@ import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { authGuard } from '../guards/auth.guard.js';
-import { AuthService } from './auth.service.js';
-import {  LoginUserDTO } from './dto/login-user.dto.js';
 import { Roles } from '../decoraltors/role.decorators.js';
 import { RoleSystem } from '../enums/role.enum.js';
 import { RolesGuard } from '../guards/roles.guard.js';
@@ -15,18 +13,8 @@ import type { JWTPayload } from './interface/payload.js';
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly authservice:AuthService
   ) {}
 
-  @Post("register")
-  register(@Body() registerUserDto:CreateUserDto){
-    return this.authservice.register(registerUserDto)
-  }
-
-  @Post("login")
-  login(@Body() loginUserDto:LoginUserDTO){
-    return this.authservice.login(loginUserDto)
-  }
 
 
   @UseGuards(authGuard,RolesGuard)
@@ -53,7 +41,7 @@ export class UsersController {
   @UseGuards(authGuard)
   @Get(':id')
   findOne(@Param('id',ParseIntPipe) id: number) {
-    return this.usersService.findOne(id);
+    return this.usersService.findUser(id);
   }
 
   @UseGuards(authGuard)

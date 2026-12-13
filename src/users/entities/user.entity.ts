@@ -27,7 +27,7 @@ export class User {
     @Column({ type: 'varchar', nullable: true })
     avatar: string;
 
-    @Column({ type: 'int', nullable: false  })
+    @Column({ type: 'int', nullable: true  })
     age:number;
 
     @Column({ type: 'varchar', nullable: false , length:20})
@@ -42,6 +42,15 @@ export class User {
 
     @Column({ type: 'varchar', nullable: true , length:6 })
     verificationCode:string;
+
+    @Column({ default: false, })
+    isResetPasswordVerified: boolean;
+
+    @Column({
+    type: 'timestamp',
+    nullable: true,
+    })
+    resetPasswordCodeExpiresAt: Date | null;
 
     @Column({ type: 'enum', nullable: false ,enum:GenderSystem })
     gender:string;

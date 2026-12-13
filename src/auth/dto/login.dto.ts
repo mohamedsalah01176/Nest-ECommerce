@@ -2,7 +2,7 @@ import { IsEmail, IsNotEmpty, IsString, MaxLength, MinLength } from "class-valid
 
 
 
-export class LoginUserDTO{
+export class LoginDTO{
 
 
     @IsEmail()

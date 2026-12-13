@@ -12,6 +12,7 @@ import {
     MinLength,
 } from "class-validator";
 import { GenderSystem } from "../../enums/user-gender.enum.js";
+import { RoleSystem } from "../../enums/role.enum.js";
 
 export class CreateUserDto {
 
@@ -51,4 +52,8 @@ export class CreateUserDto {
     @IsString()
     @MaxLength(255)
     address?: string;
+
+    @IsOptional()
+    @IsEnum(RoleSystem)
+    role?: RoleSystem;
 }

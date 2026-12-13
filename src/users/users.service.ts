@@ -4,18 +4,18 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import { User } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AuthService } from './auth.service.js';
 import { ResponseUtil } from '../common/utils/response.util.js';
 import { JWTPayload } from './interface/payload.js';
 import { RoleSystem } from '../enums/role.enum.js';
-import { skip } from 'node:test';
+import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class UsersService {
 
   constructor(
     @InjectRepository(User) private readonly userRepository:Repository<User>,
-    private readonly authService:AuthService
+    private readonly jwtService:JwtService,
   ){}
 
   async create(createUserDto: CreateUserDto) {
@@ -23,7 +23,7 @@ export class UsersService {
     await this.checkEmailExists(createUserDto.email);
 
     try{
-      const hashPassword=await this.authService.generateHashPassword(createUserDto.password);
+      const hashPassword=await this.generateHashPassword(createUserDto.password);
       const newUser = this.userRepository.create({
       ...createUserDto,
       password: hashPassword,
@@ -57,7 +57,7 @@ export class UsersService {
     )
   }
 
-  async findOne(id: number) {
+  async findUser(id: number) {
     const user = await this.userRepository.findOne({where:{id}})
 
     if(!user) throw new NotFoundException("User Not Found");
@@ -67,11 +67,11 @@ export class UsersService {
 
 
   async update(id: number, updateUserDto: UpdateUserDto, currentUser:JWTPayload) {
-    const user = await this.findOne(id);
+    const user = await this.findUser(id);
 
     this.checkUserPermission(user, currentUser);
 
-    if(updateUserDto.password) updateUserDto.password = await this.authService.generateHashPassword(updateUserDto.password)
+    if(updateUserDto.password) updateUserDto.password = await this.generateHashPassword(updateUserDto.password)
     await this.userRepository.merge(user,updateUserDto);
     const updatedUser = await this.userRepository.save(user);
 
@@ -83,7 +83,7 @@ export class UsersService {
   }
 
   async remove(id: number,currentUser:JWTPayload) {
-    const user = await this.findOne(id);
+    const user = await this.findUser(id);
 
     await this.checkUserPermission(user, currentUser);
 
@@ -92,6 +92,25 @@ export class UsersService {
     return ResponseUtil.success(
       "User Deleted Successfully"
     )
+  }
+
+
+
+  async generateHashPassword(password:string):Promise<string>{
+    return await bcrypt.hash(password,Number(process.env.BCRYPT_SALT_ROUNDS))
+  }
+
+  private async generateJwt(user:User):Promise<string>{
+
+    const payload: JWTPayload = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+
+
+    return this.jwtService.sign(payload)
   }
 
 
@@ -106,11 +125,10 @@ export class UsersService {
   }
 
   private checkUserPermission(user:User,currentUser:JWTPayload){
-    console.log("currentUser",currentUser);
-    console.log("user",user)
     if(currentUser.id !== user.id && currentUser.role !== RoleSystem.ADMIN) 
       throw new ForbiddenException(
         'You are not allowed to delete this user',
       );
   }
+
 }

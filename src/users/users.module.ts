@@ -3,7 +3,6 @@ import { UsersService } from './users.service.js';
 import { UsersController } from './users.controller.js';
 import { User } from './entities/user.entity.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthService } from './auth.service.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
@@ -22,6 +21,7 @@ import { ConfigService } from '@nestjs/config';
     })
   ],
   controllers: [UsersController],
-  providers: [UsersService,AuthService],
+  providers: [UsersService],
+  exports:[UsersService]
 })
 export class UsersModule {}
