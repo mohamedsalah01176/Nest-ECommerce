@@ -11,6 +11,7 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { SubCategoriesModule } from './sub-categories/sub-categories.module.js';
 import { JwtModule } from '@nestjs/jwt';
 import { StringValue } from 'ms';
+import { BrandsModule } from './brands/brands.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -56,6 +57,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     MailModule,
     CategoriesModule,
     SubCategoriesModule,
+    BrandsModule,
     
   ],
   controllers: [AppController],
