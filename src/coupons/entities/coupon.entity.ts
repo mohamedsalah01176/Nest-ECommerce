@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
-import { DiscountType } from "../../enums/role.enum.js";
+import { DiscountType } from "../../enums/discount.enum.js";
 
 @Entity("coupons")
 export class Coupon {
