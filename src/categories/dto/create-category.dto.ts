@@ -5,9 +5,4 @@ export class CreateCategoryDto {
     @IsNotEmpty()
     @MaxLength(20)
     name: string;
-
-    @IsString()
-    @IsNotEmpty()
-    @IsUrl()
-    image: string;
 }

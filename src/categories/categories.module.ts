@@ -6,11 +6,13 @@ import { Category } from './entities/category.entity.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UsersModule } from '../users/users.module.js';
+import { AwsModule } from '../aws/aws.module.js';
 
 @Module({
   imports:[
     TypeOrmModule.forFeature([Category]),
-    UsersModule
+    UsersModule,
+    AwsModule
   ],
   controllers: [CategoriesController],
   providers: [CategoriesService],
