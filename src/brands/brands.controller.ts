@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
 import { BrandsService } from './brands.service.js';
 import { CreateBrandDto } from './dto/create-brand.dto.js';
 import { UpdateBrandDto } from './dto/update-brand.dto.js';
@@ -6,6 +6,8 @@ import { authGuard } from '../guards/auth.guard.js';
 import { RolesGuard } from '../guards/roles.guard.js';
 import { Roles } from '../decoraltors/role.decorators.js';
 import { RoleSystem } from '../enums/role.enum.js';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { uploadOptions } from '../aws/constants/options.js';
 
 @Controller('api/brands')
 @UseGuards(authGuard)
@@ -15,8 +17,17 @@ export class BrandsController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles([RoleSystem.ADMIN])
-  create(@Body() createBrandDto: CreateBrandDto) {
-    return this.brandsService.create(createBrandDto);
+  @UseInterceptors(FileInterceptor("image",uploadOptions))
+  create(@
+    Body() createBrandDto: CreateBrandDto,
+    @UploadedFile() file: Express.Multer.File
+  ) {
+
+    if (!file) {
+      throw new BadRequestException("Brand image is required");
+    }
+
+    return this.brandsService.create(createBrandDto,file);
   }
 
   @Get()
@@ -32,8 +43,13 @@ export class BrandsController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles([RoleSystem.ADMIN])
-  update(@Param('id',ParseIntPipe) id: number, @Body() updateBrandDto: UpdateBrandDto) {
-    return this.brandsService.update(id, updateBrandDto);
+  @UseInterceptors(FileInterceptor("image", uploadOptions))
+  update(
+    @Param('id',ParseIntPipe) id: number,
+     @Body() updateBrandDto: UpdateBrandDto,
+    @UploadedFile() file: Express.Multer.File
+  ) {
+    return this.brandsService.update(id, updateBrandDto,file);
   }
 
   @Delete(':id')

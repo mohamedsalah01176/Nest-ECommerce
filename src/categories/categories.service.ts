@@ -5,18 +5,25 @@ import { Repository } from 'typeorm';
 import { Category } from './entities/category.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ResponseUtil } from '../common/utils/response.util.js';
+import { AwsService } from '../aws/aws.service.js';
 
 @Injectable()
 export class CategoriesService {
   constructor(
-    @InjectRepository(Category) private readonly categoryRepository:Repository<Category>
+    @InjectRepository(Category) private readonly categoryRepository:Repository<Category>,
+    private readonly awsService:AwsService
   ){}
 
 
-  async create(createCategoryDto: CreateCategoryDto) {
+  async create(
+    createCategoryDto: CreateCategoryDto,
+    file:Express.Multer.File
+  ) {
     await this.checkFoundCategory(createCategoryDto.name);
 
-    const category = await this.categoryRepository.create(createCategoryDto);
+    const uploadImage = await this.awsService.uploadImage(file)
+    const category = await this.categoryRepository.create({...createCategoryDto,image:uploadImage.key});
+
     await this.categoryRepository.save(category);
 
     return ResponseUtil.success(
@@ -50,9 +57,26 @@ export class CategoriesService {
     )
   }
 
-  async update(id: number, updateCategoryDto: UpdateCategoryDto) {
-    const categoryOld=(await this.findOne(id)).data?.category;
+  async update(
+    id: number,
+    updateCategoryDto: UpdateCategoryDto,
+    file:Express.Multer.File
+  ) {
+    
+    const categoryOld = await this.categoryRepository.findOneBy({ id });
 
+    if (!categoryOld) {
+      throw new NotFoundException("Category Not Found");
+    }
+
+    if (updateCategoryDto.name && updateCategoryDto.name !== categoryOld.name) {
+      await this.checkFoundCategory(updateCategoryDto.name);
+    }
+
+    if(file){
+      const uploadImage = await this.awsService.updateImage(categoryOld?.image as string,file);
+      categoryOld.image = uploadImage.key;
+    }
     
     this.categoryRepository.merge(categoryOld as Category,updateCategoryDto);
     const category = await this.categoryRepository.save(categoryOld as Category);
@@ -65,9 +89,17 @@ export class CategoriesService {
   }
 
   async remove(id: number) {
-    await this.findOne(id);
+    const category = await this.categoryRepository.findOne({where:{id}})
+
+
+    if (!category) {
+      throw new NotFoundException("Category Not Found");
+    }
 
     await this.categoryRepository.delete(id);
+
+    await this.awsService.deleteImage(category.image);
+
     return ResponseUtil.success(
       "Category Deleted successfully",
     )
