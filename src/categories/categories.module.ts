@@ -3,8 +3,6 @@ import { CategoriesService } from './categories.service.js';
 import { CategoriesController } from './categories.controller.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Category } from './entities/category.entity.js';
-import { JwtModule } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
 import { UsersModule } from '../users/users.module.js';
 import { AwsModule } from '../aws/aws.module.js';
 
