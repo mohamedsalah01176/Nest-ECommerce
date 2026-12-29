@@ -78,7 +78,7 @@ export class CategoriesService {
       categoryOld.image = uploadImage.key;
     }
     
-    this.categoryRepository.merge(categoryOld as Category,updateCategoryDto);
+    await this.categoryRepository.merge(categoryOld as Category,updateCategoryDto);
     const category = await this.categoryRepository.save(categoryOld as Category);
     return ResponseUtil.success(
       "Category Updated successfully",

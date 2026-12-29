@@ -14,6 +14,7 @@ import { StringValue } from 'ms';
 import { BrandsModule } from './brands/brands.module.js';
 import { CouponsModule } from './coupons/coupons.module.js';
 import { AwsModule } from './aws/aws.module.js';
+import { SuppliersModule } from './suppliers/suppliers.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -61,7 +62,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SubCategoriesModule,
     BrandsModule,
     CouponsModule,
-    AwsModule
+    AwsModule,
+    SuppliersModule
     
   ],
   controllers: [AppController],
