@@ -15,6 +15,7 @@ import { BrandsModule } from './brands/brands.module.js';
 import { CouponsModule } from './coupons/coupons.module.js';
 import { AwsModule } from './aws/aws.module.js';
 import { SuppliersModule } from './suppliers/suppliers.module.js';
+import { TaxesModule } from './taxes/taxes.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -63,7 +64,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     BrandsModule,
     CouponsModule,
     AwsModule,
-    SuppliersModule
+    SuppliersModule,
+    TaxesModule
     
   ],
   controllers: [AppController],
